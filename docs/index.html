@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; form-action 'none'; base-uri 'none'; connect-src 'none'">
+<meta name="referrer" content="no-referrer">
+<title>한글 작업실 · HWP Agent</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="base.js"></script><script defer src="app.js"></script>
+</head>
+<body>
+<header><nav><strong><i>한</i> 한글 작업실</strong><a href="#install">PC 설치</a><a href="https://github.com/ARTHONG1/hwp-agent">GitHub ↗</a></nav></header>
+<main>
+<p class="eyebrow">HWP AGENT　/　WEB</p>
+<h1>편집 가능한 한글 문서 만들기</h1>
+<p class="lead">제목과 본문을 입력하면 이 브라우저에서 HWPX 파일을 만듭니다.</p>
+<div class="grid">
+<section id="editor"><div class="row"><h2>문서 작성</h2><button id="example" type="button">예시 채우기</button></div>
+<label for="title">문서 제목</label>
+<input id="title" maxlength="150" placeholder="예시 · 독서 모임 안내" autocomplete="off" required>
+<div class="row"><label for="body">본문</label><span id="count">0자</span></div>
+<textarea id="body" maxlength="50000" placeholder="내용을 입력하세요.&#10;&#10;## 소제목&#10;줄을 바꾸면 새 문단이 됩니다." required></textarea>
+<p class="hint">줄 맨 앞에 <code>## </code>와 공백을 넣으면 소제목이 됩니다.</p>
+<button id="save" type="button" disabled>HWPX 다운로드 ↓</button>
+<p id="status" role="status">제목과 본문을 모두 입력해 주세요.</p>
+</section>
+<section class="preview"><div class="row"><h2>내용 미리보기</h2><span>실제 쪽 나눔은 한글에서 확인</span></div>
+<article><h3 id="heading">문서 제목</h3><div id="paper">입력한 내용이 여기에 표시됩니다.</div></article></section>
+</div>
+<aside>이 페이지는 입력한 원고를 서버로 전송하거나 저장하지 않습니다. 새로고침하면 원고가 사라질 수 있습니다. AI 서비스에 전달한 내용은 해당 서비스의 처리 방침이 적용됩니다.</aside>
+<section id="install"><div><p class="eyebrow">WINDOWS　/　x64</p><h2>PC에 전체 작업 환경 설치</h2>
+<p>기존 양식 편집, 표 수정, 한컴오피스 연동은 Windows용 도구에서 지원합니다. 인터넷과 여유 공간 3 GiB를 준비하세요.</p>
+<p>ZIP을 PC에서 풀고 <code>Install-Windows.cmd</code>를 확인한 뒤 실행하세요. 기본 위치는 <code>%USERPROFILE%\HWP-Workspace</code>입니다. 한컴오피스와 AI 앱은 별도입니다.</p></div>
+<a class="button" href="https://github.com/ARTHONG1/hwp-agent/archive/refs/tags/v1.0.0.zip">Windows 설치 ZIP ↓</a></section>
+<footer><a href="https://github.com/ARTHONG1/hwp-agent/blob/main/AGENTS.md">에이전트 사용 지침 ↗</a>　·　HWP Agent 1.0</footer>
+</main></body></html>

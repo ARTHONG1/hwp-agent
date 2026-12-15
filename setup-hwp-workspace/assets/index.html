@@ -1,0 +1,10 @@
+<!doctype html>
+<html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>한글 문서 미리보기</title>
+<style>body{margin:0;background:#edf1f4;color:#16383b;font:16px/1.65 'Malgun Gothic',sans-serif}header{padding:18px 5%;background:#143d43;color:white;position:sticky;top:0}h1{font-size:19px;overflow-wrap:anywhere;margin:0 0 10px}button,a{display:inline-block;background:white;border:0;padding:8px 13px;border-radius:6px;text-decoration:none;font:inherit;font-size:14px;color:#164d52;cursor:pointer}main{max-width:880px;margin:24px auto;padding:0 15px}img{width:100%;background:white;box-shadow:0 3px 12px #164d5222}small{display:block;margin:14px 0 4px}code{overflow-wrap:anywhere}</style>
+<header><h1 id="title">한글 문서 미리보기</h1><button onclick="location.reload()">새로고침</button> <span id="links" hidden><a id="pdf" target="_blank" rel="noopener">PDF 열기</a> <a id="doc" download>한글 파일</a></span></header>
+<main id="pages">등록된 문서가 없습니다. 한글 파일과 해당 PDF를 output 폴더에 저장한 뒤 에이전트에게 미리보기 등록을 요청하세요.</main>
+<script src="output/preview/current.js"></script><script>
+const d=window.PREVIEW,el=id=>document.getElementById(id);
+if(d?.pages?.length){el('title').textContent=d.title;el('links').hidden=false;el('pdf').href=d.pdf;el('doc').href=d.doc;el('pages').textContent='등록 시점의 PDF 기준 · '+d.pages.length+'쪽 · 한글 파일을 수정하면 PDF를 다시 내보내고 등록하세요.';
+d.pages.forEach((src,i)=>{const n=document.createElement('small'),im=document.createElement('img');n.textContent=(i+1)+' / '+d.pages.length+'쪽';im.alt='문서 '+(i+1)+'쪽';im.loading=i?'lazy':'eager';im.src=src;im.onerror=()=>{n.textContent+=' · 그림을 읽을 수 없습니다.'};el('pages').append(n,im)})}
+</script></html>
