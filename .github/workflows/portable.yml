@@ -3,6 +3,9 @@ on:
   push:
     paths:
       - 'vm.py'
+      - 'start.py'
+      - 'SKILL.md'
+      - 'agents/**'
       - 'portable/**'
       - 'docs/base.js'
       - 'docs/sample.hwpx'

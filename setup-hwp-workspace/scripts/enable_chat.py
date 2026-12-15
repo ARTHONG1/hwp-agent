@@ -1,44 +1,81 @@
-"""Enable the attachment handoff in an installed workspace, preserving existing rules."""
+"""Install a single entry point, retaining the legacy tool paths on upgrades."""
 from pathlib import Path
-import argparse, json, os, tempfile
+import argparse, hashlib, json, os, tempfile
 
-assets=Path(__file__).resolve().parents[1]/'assets'
-marker='<!-- hwp-chat-v1.1 -->'
-rule=marker+'''
-## 채팅 첨부와 결과 전달
+kit = Path(__file__).resolve().parents[1]
+assets = kit/'assets'
+legacy = {
+    'hwpx': '6a5e84bd68d2aa09f7aeeb3181c6a4c3b7a54f9375f4ff7a970fc1f6b362ebf5',
+    'hwp-chat': 'c32039a499c1557779785dab0f8b12d2d4d7709221db34658a7a37144b31ff42',
+}
+marker = '<!-- hwp-agent-v2.1 -->'
+rule = marker+'''
+## 한글 작업실
 
-사용자가 채팅에 파일을 첨부하거나 문서 생성·수정·변환·재전달을 지시하면 .agents/skills/hwp-chat/SKILL.md를 먼저 읽고 따른다. 채팅에 공개된 이번 첨부만 tools/chat.py begin으로 먼저 받아 input에 보관한다. 사용자에게 input으로 옮기라고 하지 않는다. 이번 job의 work에서 작업하고 검증한 완성본만 finish로 output에 저장한다. 같은 대화에 실제 파일 또는 열리는 링크와 가능한 첫 장을 보여 준다. 호스트의 접근·첨부 권한이 없으면 실제로 수행한 범위만 알린다.
-<!-- /hwp-chat -->'''
+한글 문서에 관한 요청은 $hwp-agent 하나로 처리한다. 첨부 보관부터 완성본 전달까지 tools/CHAT.md를 따른다. 시작 도구가 이미 job과 inputs를 반환했으면 같은 작업에서 begin을 반복하지 않는다. 사용자가 파일을 따로 옮길 필요가 없도록 한다.
+<!-- /hwp-agent -->'''
+
+def normal(data):
+    return data.replace(b'\r\n',b'\n')
 
 def enable(path):
-    root=path.resolve(strict=True)
-    if not all((root/item).is_file() for item in ['tools/hwp-python.cmd','.agents/skills/hwpx/SKILL.md','AGENTS.md']):
-        raise ValueError('Expected an installed HWP workspace')
-    targets={root/'tools/chat.py':(assets/'chat.py').read_bytes(),
-             root/'.agents/skills/hwp-chat/SKILL.md':(assets/'chat-skill.md').read_bytes()}
-    agents=root/'AGENTS.md'
-    if any(p.resolve()!=p for p in [*targets,agents,root/'work']):
-        raise ValueError('Unexpected linked paths')
+    root = path.resolve(strict=True)
+    agents = root/'AGENTS.md'
+    skills = root/'.agents/skills'
+    engine = root/'.hwp-tools/hwpx'
+    if not (engine/'scripts/one_shot.py').is_file():
+        engine = skills/'hwpx'
+    if not all(p.is_file() for p in [agents,root/'tools/hwp-python.cmd',engine/'scripts/one_shot.py']):
+        raise ValueError('Expected a trusted HWP workspace')
+    old = {}
+    for name,digest in legacy.items():
+        path = skills/name/'SKILL.md'
+        if path.exists():
+            if path.resolve()!=path or hashlib.sha256(normal(path.read_bytes())).hexdigest()!=digest:
+                raise ValueError('Custom skill preserved: '+name)
+            old[path]=path.with_name('GUIDE.md')
+    if not (engine/'GUIDE.md').is_file() and engine/'SKILL.md' not in old:
+        raise ValueError('Authoring guide missing')
+    primary = skills/'hwp-agent'
+    manual = (assets/'CHAT.md').read_text('utf8').replace('.hwp-tools/hwpx',engine.relative_to(root).as_posix())
+    targets = {root/'tools/chat.py':(assets/'chat.py').read_bytes(),
+               root/'tools/CHAT.md':manual.encode('utf8'),
+               primary/'SKILL.md':(kit.parent/'SKILL.md').read_bytes(),
+               primary/'agents/openai.yaml':(kit.parent/'agents/openai.yaml').read_bytes()}
+    if any(p.resolve()!=p for p in [*targets,*old.values(),agents,root/'work']):
+        raise ValueError('Unexpected linked path')
     for p,content in targets.items():
-        if p.exists() and p.read_bytes().replace(b'\r\n', b'\n')!=content.replace(b'\r\n', b'\n'):
-            raise ValueError(f'Existing custom file preserved: {p.name}')
-    before=agents.read_bytes()
-    changed=marker not in before.decode('utf-8-sig')
+        if p.exists() and normal(p.read_bytes())!=normal(content):
+            raise ValueError('Existing custom file preserved: '+p.name)
+    if any(p.exists() for p in old.values()):
+        raise ValueError('A manual already exists, preserving both copies')
+    before = agents.read_bytes()
+    text = before.decode('utf-8-sig')
+    if marker not in text:
+        text = text.replace('.agents/skills/hwpx/SKILL.md','.agents/skills/hwpx/GUIDE.md')
+        text = text.replace('.agents/skills/hwp-chat/SKILL.md','tools/CHAT.md')
+        text = text.rstrip()+'\n\n'+rule+'\n'
+    backup = None
+    if old or marker not in before.decode('utf-8-sig'):
+        (root/'work').mkdir(exist_ok=True)
+        backup = Path(tempfile.mkdtemp(prefix='before-hwp-agent-',dir=root/'work'))
+        (backup/'AGENTS.md').write_bytes(before)
+        for p in old:
+            (backup/(p.parent.name+'.md.bak')).write_bytes(p.read_bytes())
     for p,content in targets.items():
         if not p.exists():
             p.parent.mkdir(parents=True,exist_ok=True)
-            with p.open('xb') as f:f.write(content)
-    backup=None
-    if changed:
-        work=root/'work'
-        work.mkdir(exist_ok=True)
-        backup=Path(tempfile.mkdtemp(prefix='chat-backup-',dir=work))/'AGENTS.md'
-        backup.write_bytes(before)
+            with p.open('xb') as out:
+                out.write(content)
+    for p,guide in old.items():
+        p.rename(guide)
+    if marker not in before.decode('utf-8-sig'):
         with tempfile.NamedTemporaryFile(dir=root,delete=False) as f:
-            f.write(before+b'\n\n'+rule.encode('utf-8')+b'\n')
-        if agents.read_bytes()!=before:raise RuntimeError('AGENTS.md changed during installation')
+            f.write(text.encode('utf8'))
+        if agents.read_bytes()!=before:
+            raise RuntimeError('Workspace rules changed during installation')
         os.replace(f.name,agents)
-    return {'hwp_chat':'enabled','workspace':str(root),'instructions_backup':str(backup) if backup else None}
+    return {'skill':'hwp-agent','workspace':str(root),'backup':str(backup) if backup else None}
 
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)

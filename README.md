@@ -1,27 +1,37 @@
-# 한글 작업실 2.0 · HWP Agent
+# 한글 작업실 2.1 · HWP Agent
 
 채팅에 한글 양식을 첨부하고 바꿀 내용을 말하세요. 에이전트가 사용 가능한 환경을 확인하고, 원본을 보존한 뒤 편집 가능한 문서와 미리보기를 채팅으로 돌려줍니다.
 
-**[웹 작업실 열기](https://arthong1.github.io/hwp-agent/)**　·　[설치 ZIP](https://github.com/ARTHONG1/hwp-agent/archive/refs/tags/v2.0.0.zip)　·　[에이전트 지침](AGENTS.md)　·　[스킬](SKILL.md)
+**[웹 작업실 열기](https://arthong1.github.io/hwp-agent/)**　·　[설치 ZIP](https://github.com/ARTHONG1/hwp-agent/archive/refs/tags/v2.1.0.zip)　·　[에이전트 지침](AGENTS.md)　·　[스킬](SKILL.md)
 
-## 이 문장을 AI에 보내세요
+## 하나만 호출하세요
 
-> https://github.com/ARTHONG1/hwp-agent 의 AGENTS.md를 읽고 지금 쓸 수 있는 환경에 한글 작업실을 준비해 줘. 내 Windows PC에서 실행 중이면 그 PC에, 원격 환경이면 그 VM에 설치해 줘. 브라우저만 있으면 웹 작업실을 써 줘. 첨부 원본은 보존하고 요청한 작업을 끝내서 HWPX와 가능한 PDF, 첫 장 미리보기를 이 채팅에 보내 줘.
+이 저장소에서 등록하는 스킬은 **`hwp-agent` 하나**입니다. 첨부를 보내고 원하는 작업을 적으세요.
 
-그 뒤에 원하는 작업을 덧붙이면 됩니다. 이미 설치한 작업실에서는 첨부와 작업 지시만 보내세요. 링크 열기가 제한된 에이전트에는 위 ZIP을 첨부하고 루트의 AGENTS.md를 읽도록 요청하세요.
+```text
+$hwp-agent 첨부한 표에서 기관을 가상학교로, 상태를 검증완료로 바꿔 줘. 한글 파일과 PDF로 보내 줘.
+```
 
-**피클·뮤즈에서 먼저 시험하려면** [가상 양식 내려받기](https://arthong1.github.io/hwp-agent/sample.hwpx)를 눌러 받은 파일을 채팅에 첨부한 뒤 위 문장에 다음 요청을 붙이세요.
+```text
+$hwp-agent 다음 주 독서 모임 안내문을 한 쪽으로 만들어 줘. 일시와 장소는 첨부한 일정표를 참고해 줘.
+```
 
-> 첨부한 표에서 기관을 가상학교로, 상태를 검증완료로 바꿔 줘. 다른 칸은 유지하고 결과를 다시 열어 확인해 줘.
+처음에는 필요한 환경을 준비하고 같은 요청에서 작업을 계속합니다. 다음부터는 같은 작업실을 재사용합니다. 결과 파일과 가능한 첫 쪽 이미지는 대화에서 받습니다. 첨부만 있고 지시가 없으면 먼저 원본을 보관하고 할 일을 묻습니다.
 
-표가 있는 한 쪽 문서를 받으면 두 값과 첫 쪽의 표를 확인하세요. 파일 접근, 다운로드, 결과 재첨부는 앱이 제공하는 기능에 따라 달라집니다. 두 서비스의 실제 계정에서 채팅 전달을 확인하지 않았습니다. 공식 플러그인이나 제휴 서비스가 아닙니다.
+## 처음 쓰는 에이전트에 한 번만 보내세요
+
+> https://github.com/ARTHONG1/hwp-agent 의 루트 스킬 hwp-agent 하나를 등록하고 바로 실행해 줘. 스킬 등록을 지원하지 않으면 SKILL.md를 이번 대화에 적용해 줘. 첨부와 함께 보낸 요청까지 처리하고 결과를 여기로 보내 줘.
+
+이 문장 뒤에 작업 요청을 붙여도 됩니다. 링크를 열지 못하면 위 ZIP을 첨부하세요. 스킬 등록 기능이 있는 에이전트는 **저장소 루트 전체**를 hwp-agent로 설치합니다. 하위 폴더를 따로 등록할 필요가 없습니다. 피클·뮤즈 등에서 이름 호출이 지원되지 않으면 링크와 요청을 함께 보내세요.
+
+[가상 양식 내려받기](https://arthong1.github.io/hwp-agent/sample.hwpx)를 눌러 받은 파일을 첨부하고 첫 예문으로 시험할 수 있습니다. 결과 표에서 두 값이 바뀌고 나머지 칸이 유지되는지 확인하세요. 호스트가 제공하는 파일 접근과 전송 기능에 따라 자동화 범위가 달라집니다. 피클·뮤즈의 실제 계정에서 채팅 전달을 확인하지 않았습니다. 공식 플러그인이나 제휴 서비스가 아닙니다.
 
 ## 실행 환경별 기능
 
 | 기능 | Windows x64 작업실 | 원격 VM | 웹 브라우저 |
 |---|---|---|---|
 | 채팅 첨부와 결과 보관 | 작업 폴더 | 세션 전용 폴더 | 파일 선택과 다운로드 |
-| 새 HWPX | 공문·보고서·계획서 등 | 같은 작성 스킬 또는 기본 서식 | 제목·소제목·본문 |
+| 새 HWPX | 공문·보고서·계획서 등 | 같은 작성 도구 또는 기본 서식 | 제목·소제목·본문 |
 | 기존 HWP·HWPX | 한글·RHWP·kordoc | HWPX 문단·표 편집, RHWP로 HWP 읽기 | HWPX 문단·표 편집, HWP 가져오기 |
 | PDF와 첫 쪽 | 한컴 또는 도구 렌더 | RHWP | 이미지 기반 PDF와 PNG |
 | 실제 한컴 한글로 HWP 저장 | 한글과 지원 모듈 필요 | 지원하지 않음 | 지원하지 않음 |
@@ -42,7 +52,7 @@
 
 Python 3.10 이상에서 압축을 푼 루트의 `python3 vm.py`를 실행합니다. [에이전트 실행 예시](portable/GUIDE.md)를 따르세요. 새 폴더에 환경을 구성하고 가상 문서를 시험한 뒤 JSON으로 설치 경로와 사용 가능한 기능을 반환합니다.
 
-- Linux x86_64·aarch64 및 Windows x64에는 RHWP를 내려받습니다. Linux에는 작업실 전용 나눔고딕을 추가합니다. 네트워크와 pip가 허용되면 HWPX 작성 스킬과 라이브러리를 프로젝트 안에 설치합니다. VM용 Python 의존성은 버전 범위 안에서 호환되는 바이너리 휠을 선택합니다.
+- Linux x86_64·aarch64 및 Windows x64에는 RHWP를 내려받습니다. Linux에는 작업실 전용 나눔고딕을 추가합니다. 네트워크와 pip가 허용되면 HWPX 작성 도구과 라이브러리를 프로젝트 안에 설치합니다. VM용 Python 의존성은 버전 범위 안에서 호환되는 바이너리 휠을 선택합니다.
 - `python3 vm.py --offline`은 압축을 푼 배포본과 Python 표준 라이브러리만 사용합니다. 기본 HWPX 작성과 기존 HWPX의 일반 문단·표 편집, 첨부와 결과 보관이 가능합니다. HWP 변환, PDF, 이미지 미리보기와 고급 서식은 제외됩니다.
 - VM의 input과 output은 사용자 PC와 자동 동기화되지 않습니다. 임시 세션이 끝나기 전에 결과를 내려받으세요. 새 VM이 열리면 다시 준비해야 할 수 있습니다.
 
@@ -57,21 +67,21 @@ Python 3.10 이상에서 압축을 푼 루트의 `python3 vm.py`를 실행합니
 - [Ubuntu 자동 시험](https://github.com/ARTHONG1/hwp-agent/actions/workflows/portable.yml)은 매번 빈 폴더에 설치합니다. 같은 이름의 첨부 두 개, 원문 불일치 차단, 표 수정, 재읽기, PDF와 PNG 생성, 재전달, 오프라인 경로를 점검합니다. 재현 명령은 `python3 portable/test_session.py`와 `python3 portable/test_session.py --offline`입니다.
 - Windows x64 새 설치에서 두 MCP 서버와 한컴 한글 2020의 HWP 재열기 및 PDF 출력을 시험했습니다. 모바일 화면 폭의 Chrome에서 가상 HWP·HWPX 양식 편집과 새 문서 다운로드를 확인했습니다. 동일한 표를 VM용 도구와 웹에서 수정하고 한글 2020으로 열어 두 값과 한 쪽 분량을 대조했습니다. Linux ARM64와 실제 휴대폰 앱은 미검증입니다.
 
-## 기존 Windows 1.0 작업실에 추가하기
+## 기존 Windows 1.x·2.0 작업실 전환
 
-위 설치 요청을 에이전트에 한 번 보내거나, 새 버전 압축을 푼 저장소 루트에서 다음 명령을 실행합니다. 기존 위치를 사용하세요.
+새 버전의 시작 도구가 기본 작업실에서 기존 설치를 발견하면 자동으로 전환합니다. 다른 위치를 지정하거나 수동으로 전환할 때에는 압축을 푼 저장소 루트에서 아래 명령을 사용합니다.
 
 ```powershell
 $target = "$env:USERPROFILE\HWP-Workspace"
 & "$target\tools\hwp-python.cmd" .\setup-hwp-workspace\scripts\enable_chat.py $target
 ```
 
-기존 AGENTS.md는 work 아래에 백업하고 새 규칙을 추가합니다. 도구와 설정을 다시 설치하지 않습니다. 반영 후 기존 작업 폴더에서 새 대화를 열어 주세요.
+기존 지침은 work 아래에 백업합니다. 수정하지 않은 기본 스킬 두 개는 일반 안내서로 보관하고 hwp-agent만 등록합니다. 기존 문서와 도구 경로를 유지합니다. 사용자 정의 스킬과 충돌하면 변경을 멈춥니다.
 
 
 ## PC에서 직접 설치하기
 
-1. [v2.0.0 ZIP](https://github.com/ARTHONG1/hwp-agent/archive/refs/tags/v2.0.0.zip)을 내려받아 압축을 풉니다. Windows x64, 인터넷, 여유 공간 3 GiB 이상이 필요합니다.
+1. [v2.1.0 ZIP](https://github.com/ARTHONG1/hwp-agent/archive/refs/tags/v2.1.0.zip)을 내려받아 압축을 풉니다. Windows x64, 인터넷, 여유 공간 3 GiB 이상이 필요합니다.
 2. 설치 내용을 검토한 뒤 `Install-Windows.cmd`를 실행하고 Y를 선택합니다. 기본 경로는 `%USERPROFILE%\HWP-Workspace`입니다. 폴더가 비어 있지 않으면 중단합니다.
 3. 설치 결과에서 `core`와 `hancom`을 따로 확인합니다. `hancom: not_run`이면 한컴을 통한 출력은 확인되지 않은 상태입니다. 설치된 작업 폴더를 편집기에서 열고 **채팅에 파일을 첨부**하세요.
 
@@ -85,8 +95,8 @@ $target = "$env:USERPROFILE\HWP-Workspace"
 
 ## 구성과 출처
 
-- [설치 스킬](setup-hwp-workspace/SKILL.md)과 [설치 코드](setup-hwp-workspace/scripts/install.py)에서 동작을 확인할 수 있습니다. 별도의 Python·Node.js 설치, 관리자 권한, 전역 PATH 변경 없이 프로젝트 내부에 구성합니다.
+- [Windows 설치 안내](setup-hwp-workspace/WINDOWS.md)과 [설치 코드](setup-hwp-workspace/scripts/install.py)에서 동작을 확인할 수 있습니다. 별도의 Python·Node.js 설치, 관리자 권한, 전역 PATH 변경 없이 프로젝트 내부에 구성합니다.
 - [Python 3.12.10](https://www.nuget.org/packages/python/3.12.10)과 [Node.js 24.15.0](https://nodejs.org/dist/v24.15.0/), [kordoc 4.24.63](https://www.npmjs.com/package/kordoc/v/4.24.63), [RHWP 0.9.0](https://github.com/edwardkim/rhwp/releases/tag/v0.9.0), [jkf87/hwpx-skill](https://github.com/jkf87/hwpx-skill/tree/ba90fc5ae15f4aead8dab4f9d69d4830b9569859)을 버전 고정해 설치합니다. 설치 시 받은 압축 파일과 Python 휠은 해시를 확인하고 npm은 잠금 파일을 사용합니다.
-- HWPX 스킬에는 PDF 덮어쓰기 방지, 기존 한글 접근 모듈 확인, PDFium 렌더를 적용합니다. 웹 문서의 기본 서식은 해당 스킬로 생성한 예시에서 본문과 미리보기 그림을 제거해 구성했습니다. 각 외부 도구의 이용 조건은 원본 배포처에서 확인하세요.
+- HWPX 작성 도구에는 PDF 덮어쓰기 방지, 기존 한글 접근 모듈 확인, PDFium 렌더를 적용합니다. 웹 문서의 기본 서식은 해당 도구로 생성한 예시에서 본문과 미리보기 그림을 제거해 구성했습니다. 각 외부 도구의 이용 조건은 원본 배포처에서 확인하세요.
 - 한컴오피스·편집기·AI 앱과 인증 정보는 포함하지 않습니다. 다른 PC의 업무 문서, 사용자별 스크립트나 설정도 복제하지 않습니다.
 - 웹 [RHWP WebAssembly](docs/rhwp/LICENSE)는 고정된 hwpx-skill의 scripts/vendor/rhwp에 포함된 MIT 배포본을 사용합니다. [나눔고딕](https://github.com/google/fonts/tree/main/ofl/nanumgothic)은 Linux VM 설정 시 Google Fonts에서 해시를 확인해 받습니다. 예제는 kordoc으로 만든 가상 자료입니다.

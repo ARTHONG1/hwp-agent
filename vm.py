@@ -47,7 +47,7 @@ def native(root, tmp):
 def authoring(root,tmp):
     with contextlib.redirect_stdout(io.StringIO()):
         installer['fetch'](tmp,'skill')
-    skill = root/'.agents/skills/hwpx'
+    skill = root/'.hwp-tools/hwpx'
     installer['unpack'](tmp,'skill',skill,True)
     installer['patch_skill'](skill)
     packages = root/'.hwp-tools/packages'
@@ -74,6 +74,7 @@ def setup():
     shutil.copyfile(HERE/'docs/base.js',root/'tools/base.js')
     shutil.copyfile(HERE/'portable/GUIDE.md',root/'AGENTS.md')
     shutil.copyfile(HERE/'SKILL.md',root/'.agents/skills/hwp-agent/SKILL.md')
+    shutil.copytree(HERE/'agents',root/'.agents/skills/hwp-agent/agents')
     shutil.copyfile(KIT/'assets/chat.py',root/'tools/chat.py')
     report = dict(workspace=str(root),agent=str(root/'tools/agent.py'),warnings=[],offline=args.offline)
     if not args.offline:
@@ -89,6 +90,7 @@ def setup():
     if check.returncode:
         raise RuntimeError(check.stdout.decode('utf8','replace')+check.stderr.decode('utf8','replace'))
     report['check'] = json.loads(check.stdout)
+    (root/'.hwp-tools/ready.json').write_text(json.dumps(report,ensure_ascii=False),encoding='utf8')
     print(json.dumps(report,ensure_ascii=False,indent=2))
 
 if __name__=='__main__':

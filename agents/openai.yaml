@@ -1,0 +1,4 @@
+interface:
+  display_name: "한글 작업실"
+  short_description: "첨부 양식을 편집하거나 한글 문서를 작성하고 결과와 미리보기를 채팅에 돌려줍니다"
+  default_prompt: "$hwp-agent 첨부와 요청을 확인하고 한글 문서 작업을 완료해 줘."

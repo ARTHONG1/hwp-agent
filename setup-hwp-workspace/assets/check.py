@@ -4,7 +4,7 @@ root=Path(__file__).resolve().parents[1]
 os.chdir(root)
 tools=root/'tools'
 h=root/'.hwp-tools'
-skill=root/'.agents/skills/hwpx/scripts'
+skill=root/'.hwp-tools/hwpx/scripts'
 out=Path(tempfile.mkdtemp(prefix='check-'+datetime.datetime.now().strftime('%Y%m%d-%H%M%S-'),dir=root/'work'))
 report={'core':'failed','hancom':'not_run','visual_review':'pending','host_mcp':'unverified','evidence':str(out)}
 def run(*args):
@@ -15,6 +15,10 @@ def need(condition,msg):
     if not condition:raise RuntimeError(msg)
 def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 def smoke():
+    entries=list((root/'.agents/skills').glob('*/SKILL.md'))
+    need(root/'.agents/skills/hwp-agent/SKILL.md' in entries and not any(
+         x.parent.name in ('hwpx','hwp-chat') for x in entries),'Missing or duplicate HWP skill')
+    report['entry']='hwp-agent'
     run('-m','pip','--disable-pip-version-check','check')
     import lxml.etree, jsonschema, PIL, win32com.client, hwpx, openpyxl, pypdf, reportlab, pypdfium2, qrcode, zxingcpp
     from PIL import Image
@@ -95,5 +99,6 @@ except Exception as exc:
 finally:
     result=json.dumps(report,ensure_ascii=False,indent=2)
     (out/'result.json').write_text(result,encoding='utf8')
+    (h/'health.json').write_text(result,encoding='utf8')
     print(result,flush=True)
 sys.exit(1 if report['core']!='passed' else 3 if report['hancom']=='failed' else 0)

@@ -59,7 +59,8 @@ def patch_skill(sd):
     write(p,t)
     p=sd/'SKILL.md'
     t=p.read_text('utf8').replace('Poppler가 없어도 한컴 네이티브 기능으로 자동 내보냄','이 설치본은 PDFium으로 PDF 페이지를 PNG로 변환')
-    write(p,t)
+    write(p,t.split('---',2)[-1].lstrip())
+    p.rename(sd/'GUIDE.md')
 
 def configs(root,final):
     h=final/'.hwp-tools'
@@ -93,7 +94,7 @@ def install(final):
         print('Extracting runtimes...',flush=True)
         unpack(box,'node',h/'node',True)
         unpack(box,'rhwp',h/'rhwp-0.9.0')
-        skill=root/'.agents/skills/hwpx'
+        skill=h/'hwpx'
         unpack(box,'skill',skill,True)
         patch_skill(skill)
         shutil.copytree(Path(sys.executable).parent,h/'python')
@@ -128,7 +129,7 @@ def install(final):
             write(root/'tools'/(name+'.cmd'),'@echo off\nsetlocal DisableDelayedExpansion\nset "PYTHONHOME="\nset "PYTHONPATH="\nset "PYTHONNOUSERSITE=1"\nset "PYTHONUTF8=1"\nset "PYTHONDONTWRITEBYTECODE=1"\nset "PATH=%~dp0..\\.hwp-tools\\node;%PATH%"\n'+cmd+' %*\nexit /b %errorlevel%\n')
         configs(root,final)
         runpy.run_path(str(ASSETS.parent/'scripts/enable_chat.py'))['enable'](root)
-        write(h/'setup.json',json.dumps({'format':1,'hwp_chat':'1.1','workspace':str(final),'python':'3.12.10','node':'24.15.0','kordoc':'4.24.63','rhwp':'0.9.0','archives':ARCHIVES,'patches':['hancom_worker: existing PDF protection, registered module','render_hwpx: PDFium']},ensure_ascii=False,indent=2))
+        write(h/'setup.json',json.dumps({'format':1,'entry':'hwp-agent','release':'2.1.0','workspace':str(final),'python':'3.12.10','node':'24.15.0','kordoc':'4.24.63','rhwp':'0.9.0','archives':ARCHIVES,'patches':['hancom_worker: existing PDF protection, registered module','render_hwpx: PDFium']},ensure_ascii=False,indent=2))
     print('Verifying installed tools...',flush=True)
     run([final/'.hwp-tools/python/python.exe','-B','-s','-X','utf8',final/'tools/check.py'],final)
 

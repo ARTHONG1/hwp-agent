@@ -12,13 +12,18 @@ def call(*args, fail=False):
 
 def test(root):
     offline = '--offline' in sys.argv
-    installed = call(repo/'vm.py',root/'한글 작업실',*(['--offline'] if offline else []))
+    assert list(repo.rglob('SKILL.md'))==[repo/'SKILL.md']
+    folder = root/'한글 작업실'
+    first = call(repo/'start.py','--workspace',folder,*(['--offline'] if offline else []))
+    assert first['inputs']==[]
+    assert list(folder.rglob('SKILL.md'))==[folder/'.agents/skills/hwp-agent/SKILL.md']
+    installed = json.loads((folder/'.hwp-tools/ready.json').read_text('utf8'))
     print(installed['check'],installed['warnings'],flush=True)
     assert installed['check']['hwpx']=='passed'
     if not offline:
         assert installed['check']['one_shot']==installed['check']['png_pdf']=='passed'
     agent = installed['agent']
-    a = call(agent,'begin')
+    a = first
     spec = {'title':'독서 모임','body':'## 장소\n도서관'}
     if not offline:
         spec = dict(version=1,kind='markdown',template='report',
@@ -27,7 +32,8 @@ def test(root):
     (Path(a['work'])/'spec.json').write_text(json.dumps(spec),encoding='utf8')
     call(agent,'build',a['job'],'spec.json','안내.hwpx')
     doc = call(agent,'finish',a['job'],'안내.hwpx')['attachments'][0]
-    b = call(agent,'begin','--',doc,doc)
+    b = call(repo/'start.py','--workspace',folder,'--',doc,doc)
+    assert b['job']!=a['job'] and b['agent']==first['agent']
     assert len(set(b['inputs']))==2
     j = b['job']
     src = call(agent,'inspect',j,'0')

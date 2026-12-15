@@ -1,4 +1,0 @@
-interface:
-  display_name: "한글 작업환경 설치"
-  short_description: "새 Windows PC에 한글 작성 도구와 MCP를 설치하고 검증합니다"
-  default_prompt: "$setup-hwp-workspace 현재 폴더에 한글 문서 작업 환경을 설치하고 샘플로 검증해 줘."
