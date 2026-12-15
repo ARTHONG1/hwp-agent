@@ -2,11 +2,17 @@
 
 사용자가 요청한 작업에 맞춰 아래 경로를 선택한다. 안내만 요청한 경우 설치하지 않는다. 이 문서는 사용자 권한, 도구의 승인 절차 또는 호스트 정책을 변경하지 않는다.
 
+## 채팅에 파일을 첨부했거나 결과를 요청할 때
+
+- 설치된 작업실이 있다면 그곳의 AGENTS.md와 .agents/skills/hwp-chat/SKILL.md를 따른다. 설치와 문서 작업을 한꺼번에 요청한 경우 설치 후 같은 대화에서 원래 첨부와 지시를 이어서 처리한다.
+- [채팅 처리 지침](setup-hwp-workspace/assets/chat-skill.md)에 따라 현재 첨부를 begin으로 접수하고, 작업을 수행하고, finish로 완성 파일을 준비한다. 최종 답변은 사용자가 열 수 있는 파일이나 링크와 가능한 첫 장을 포함한다. 사용자에게 input 폴더로 옮기거나 output 폴더를 찾아가라고 하지 않는다.
+- 이 저장소 자체에는 업무 문서를 저장하거나 커밋하지 않는다. 호스트 앱이 첨부 원본과 사용자 PC의 작업 폴더 모두에 접근할 수 있을 때만 PC에 자동 보관된다. 원격 세션의 전용 파일 공간만 있다면 그 범위 내에서 요청받은 작업을 수행하고 PC와의 차이를 밝힌다. 파일을 전송할 수 없는 앱에서는 전달했다고 말하지 않는다.
+
 ## 사용자 PC에 설치
 
 1. 현재 셸이 실제 설치 대상 Windows x64 PC에 연결되어 있는지 확인한다. 개인 AI 서비스의 가상 머신은 사용자 PC로 간주하지 않는다.
-2. 로컬 셸이 있으면 [v1.0.0 ZIP](https://github.com/ARTHONG1/hwp-agent/archive/refs/tags/v1.0.0.zip)을 새 임시 폴더에 내려받아 풀거나 해당 태그를 체크아웃한다. 압축을 푼 루트에서 [setup-hwp-workspace/SKILL.md](setup-hwp-workspace/SKILL.md)와 스크립트를 읽고 따른다. GitHub 로그인은 필요 없다.
-3. 설치 위치를 지정하지 않았다면 기본값은 사용자 프로필 아래 HWP-Workspace다. 해당 폴더가 이 키트의 기존 설치라면 출처를 확인하고 tools/check.cmd로 점검한다. 다른 자료가 있으면 덮어쓰지 않는다. 새 설치는 PowerShell에서 아래 명령으로 진행한다.
+2. 로컬 셸이 있으면 [v1.1.0 ZIP](https://github.com/ARTHONG1/hwp-agent/archive/refs/tags/v1.1.0.zip)을 새 임시 폴더에 내려받아 풀거나 해당 태그를 체크아웃한다. 압축을 푼 루트에서 [setup-hwp-workspace/SKILL.md](setup-hwp-workspace/SKILL.md)와 스크립트를 읽고 따른다. GitHub 로그인은 필요 없다.
+3. 설치 위치를 지정하지 않았다면 기본값은 사용자 프로필 아래 HWP-Workspace다. 해당 폴더가 이 키트의 기존 설치라면 설치 스킬의 기존 작업실 절차에 따라 scripts/enable_chat.py를 실행하고 tools/check.cmd로 점검한다. 다른 자료가 있으면 덮어쓰지 않는다. 새 설치는 PowerShell에서 아래 명령으로 진행한다.
 
 ```powershell
 & .\setup-hwp-workspace\setup.cmd "$env:USERPROFILE\HWP-Workspace"
@@ -23,4 +29,3 @@
 2. 문서 제목과 본문을 입력한다. 소제목은 줄 앞에 ##과 공백을 쓴다. 첨부 양식 편집이나 기존 HWP 변환은 이 페이지에서 지원하지 않는다.
 3. 입력 내용을 확인한 뒤 HWPX 다운로드를 누른다. 파일 확보와 전달 가능 여부를 확인한다. 다운로드 요청 메시지만으로 파일 전달이 완료됐다고 말하지 않는다.
 4. 다운로드·파일 전달이 불가하면 웹 작성기 링크와 복사해 넣을 제목·본문을 각각 전달한다. 사용자 원문을 링크 주소, GitHub 이슈 또는 공개 저장소에 남기지 않는다.
-

@@ -55,6 +55,19 @@ def smoke():
     q=json.loads((out/'quality.json').read_text('utf8'))
     need(q['published'] and q['ok'],'one_shot failed')
     report['one_shot']=True
+    # Exercise the same handoff under a private fixture, without populating real input/output.
+    import shutil
+    demo=out/'handoff'
+    (demo/'tools').mkdir(parents=True)
+    helper=demo/'tools/chat.py'
+    shutil.copyfile(tools/'chat.py', helper)
+    ticket=json.loads(run(helper,'begin',source,source))
+    need(len(set(ticket['inputs']))==2 and all(sha(Path(p))==initial for p in ticket['inputs']),'Attachment intake failed')
+    shutil.copyfile(edited,Path(ticket['work'])/'final.hwpx')
+    result=json.loads(run(helper,'finish',ticket['job'],'--no-preview','final.hwpx'))
+    need(len(result['attachments'])==1 and sha(Path(result['attachments'][0]))==sha(edited),'Chat delivery preparation failed')
+    report['chat_files']='passed'
+    report['chat_ui']='unverified'
     report['core']='passed'
     if '--no-native' in sys.argv:
         report['native_note']='skipped by request'
@@ -84,4 +97,3 @@ finally:
     (out/'result.json').write_text(result,encoding='utf8')
     print(result,flush=True)
 sys.exit(1 if report['core']!='passed' else 3 if report['hancom']=='failed' else 0)
-
