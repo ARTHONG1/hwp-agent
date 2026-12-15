@@ -49,6 +49,18 @@ def test(root):
     assert call(agent,'status',j)==result
     assert Path(doc).read_bytes()==Path(b['inputs'][0]).read_bytes()
     call(agent,'finish',j,'결과.hwpx',fail=True)
+    form = repo/'docs/sample.hwpx'
+    t = call(agent,'begin','--',form)
+    edits = []
+    for row in call(agent,'inspect',t['job'],'0'):
+        if row.get('col')==1 and row['row'] in (1,2):
+            edits.append([row['id'],row['text'],{1:'가상학교',2:'검증완료'}[row['row']]])
+    assert len(edits)==2
+    (Path(t['work'])/'form.json').write_text(json.dumps(edits),encoding='utf8')
+    call(agent,'edit',t['job'],'0','form.json','테스트.hwpx')
+    cells = [r['text'] for r in call(agent,'inspect',t['job'],'테스트.hwpx') if 'table' in r]
+    assert cells==['항목','값','기관','가상학교','상태','검증완료']
+    call(agent,'finish',t['job'],'테스트.hwpx')
     print('Attachment, editing, readback and delivery checks passed.')
 
 with tempfile.TemporaryDirectory() as folder:

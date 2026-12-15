@@ -18,7 +18,7 @@ function zip(entries){
   const u16=n=>[n&255,(n>>>8)&255];
   const u32=n=>[...u16(n),...u16(n>>>16)];
   for(const [path,content] of Object.entries(entries)){
-    const name=utf8.encode(path),data=utf8.encode(content),len=data.length;
+    const name=utf8.encode(path),data=typeof content==='string'?utf8.encode(content):content,len=data.length;
     const info=[...u16(20),...u16(2048),0,0,0,0,...u16(10273),
       ...u32(crc32(data)),...u32(len),...u32(len),...u16(name.length),0,0];
     const head=new Uint8Array([80,75,3,4,...info,...name]);
@@ -52,6 +52,7 @@ function makeFile(){
 function refresh(){
   const name=title.value.trim();
   save.disabled=!name||!body.value.trim()||typeof base==='undefined';
+  el('newPng').disabled=el('newPdf').disabled=save.disabled;
   el('heading').textContent=name||'문서 제목';
   el('count').textContent=body.value.length.toLocaleString('ko-KR')+'자';
   const paper=el('paper');
@@ -83,3 +84,17 @@ save.onclick=()=>{
 };
 for(const x of [title,body])x.addEventListener('input',refresh);
 refresh();
+
+el('copyPrompt').onclick=async()=>{
+  try{
+    await navigator.clipboard.writeText(el('prompt').textContent);
+    el('copyPrompt').textContent='복사했습니다';
+  }catch{
+    const r=document.createRange();
+    r.selectNodeContents(el('prompt'));
+    const selection=window.getSelection();
+    selection.removeAllRanges();
+    selection.addRange(r);
+    el('copyPrompt').textContent='선택한 문구를 복사하세요';
+  }
+};

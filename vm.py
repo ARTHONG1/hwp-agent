@@ -85,7 +85,7 @@ def setup():
                     report['warnings'].append(key+' unavailable: '+str(exc))
     (root/'.hwp-tools').mkdir(exist_ok=True)
     (root/'.hwp-tools/session.json').write_text(json.dumps(report,ensure_ascii=False),encoding='utf-8')
-    check = subprocess.run([sys.executable,report['agent'],'check'],capture_output=True,timeout=100)
+    check = subprocess.run([sys.executable,report['agent'],'check'],capture_output=True,timeout=320)
     if check.returncode:
         raise RuntimeError(check.stdout.decode('utf8','replace')+check.stderr.decode('utf8','replace'))
     report['check'] = json.loads(check.stdout)

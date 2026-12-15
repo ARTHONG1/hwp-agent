@@ -5,6 +5,7 @@ on:
       - 'vm.py'
       - 'portable/**'
       - 'docs/base.js'
+      - 'docs/sample.hwpx'
       - 'setup-hwp-workspace/**'
       - '.github/workflows/portable.yml'
   workflow_dispatch:
