@@ -14,7 +14,19 @@
 ```
 
 - 반환한 job을 이 대화에 연결한다. inputs는 원본과 SHA-256이 같은 작업용 보관본이다. 읽기 전용으로 취급한다. 작업은 반환된 work에서 수행한다. 파일만 오면 접수 사실과 파일명을 알리고 할 일을 묻는다. 지시가 함께 왔다면 바로 작업한다.
-- 후속 지시가 같은 작업이면 이 대화의 job으로 status를 조회한다. 다른 작업의 최신 파일을 추측하지 않는다. 추가 첨부나 수정본은 관련 이전 파일과 새 파일을 함께 새 begin으로 접수한다. 첨부 자체에 접근하지 못하면 저장했다고 말하지 말고 필요한 파일만 다시 요청한다.
+## 실제 파일 기준으로 이어서 작업
+
+대화 기록은 요청과 job을 찾는 데만 쓴다. 원문과 수치는 매 요청마다 실제 파일을 다시 열어 확인한다. 완료본의 수정에는 revise로 해당 output을 새 작업의 input에 복사한 뒤 새 job으로 review를 실행한다. 이전 업무와 무관한 최신 파일이나 임시 초안을 선택하지 않는다. 단순 재전달은 status를 사용한다.
+
+```powershell
+.\tools\hwp-python.cmd tools\chat.py review JOB
+.\tools\hwp-python.cmd tools\chat.py review JOB --output
+.\tools\hwp-python.cmd tools\chat.py revise JOB
+.\tools\hwp-python.cmd tools\chat.py revise --input 0 JOB
+.\tools\hwp-python.cmd tools\chat.py revise --output 0 JOB -- "추가자료.xlsx"
+```
+
+위 명령 중 맞는 것만 실행한다. 번호는 0부터 시작한다. needs_host_read에 번호가 있으면 해당 경로의 실파일을 전용 도구로 읽은 후에만 review JOB --checked 번호를 사용한다. 본문을 읽지 못하거나 파일이 없거나 변경됐으면 작업을 중단하고 대상 파일을 확인한다. 사용자가 직접 바꾼 새 문서는 지정받은 경로로 새로 접수한다.
 
 ## 작업과 검증
 

@@ -18,6 +18,13 @@ rule = marker+'''
 def normal(data):
     return data.replace(b'\r\n',b'\n')
 
+# Only unmodified 2.1 files are upgraded automatically.
+previous = {'CHAT.md': ['fe3d0531659f6d635cb45d96f361cb0b3a16120a3a7fab432de1699af4d21000',
+             '1571642a2bb2d064e780efa41bf25ca3d5921078d087fa48852a2d6062d582d5'],
+ 'SKILL.md': ['4eebdcf245a23403781e553313faff85794f02a1e6792f3cdca76f603bb19ecf'],
+ 'chat.py': ['3bf68efc58353cc0330c6a82b3cde25a72ea317878b21a960a688c59065fe6e6'],
+ 'check.py': ['f86cbc80fd642f2bd83d60eaea682a26062607eccdbb422f0f1c7fbd935a2bc0']}
+
 def enable(path):
     root = path.resolve(strict=True)
     agents = root/'AGENTS.md'
@@ -42,11 +49,19 @@ def enable(path):
                root/'tools/CHAT.md':manual.encode('utf8'),
                primary/'SKILL.md':(kit.parent/'SKILL.md').read_bytes(),
                primary/'agents/openai.yaml':(kit.parent/'agents/openai.yaml').read_bytes()}
+    diag=root/'tools/check.py'
+    if diag.is_file() and hashlib.sha256(normal(diag.read_bytes())).hexdigest() in previous['check.py']:
+        targets[diag]=(assets/'check.py').read_bytes()
     if any(p.resolve()!=p for p in [*targets,*old.values(),agents,root/'work']):
         raise ValueError('Unexpected linked path')
+    upgrades={}
     for p,content in targets.items():
-        if p.exists() and normal(p.read_bytes())!=normal(content):
-            raise ValueError('Existing custom file preserved: '+p.name)
+        if p.exists():
+            current=p.read_bytes()
+            if normal(current)!=normal(content):
+                if hashlib.sha256(normal(current)).hexdigest() not in previous.get(p.name,()):
+                    raise ValueError('Existing custom file preserved: '+p.name)
+                upgrades[p]=current
     if any(p.exists() for p in old.values()):
         raise ValueError('A manual already exists, preserving both copies')
     before = agents.read_bytes()
@@ -56,14 +71,22 @@ def enable(path):
         text = text.replace('.agents/skills/hwp-chat/SKILL.md','tools/CHAT.md')
         text = text.rstrip()+'\n\n'+rule+'\n'
     backup = None
-    if old or marker not in before.decode('utf-8-sig'):
+    if old or upgrades or marker not in before.decode('utf-8-sig'):
         (root/'work').mkdir(exist_ok=True)
         backup = Path(tempfile.mkdtemp(prefix='before-hwp-agent-',dir=root/'work'))
         (backup/'AGENTS.md').write_bytes(before)
         for p in old:
             (backup/(p.parent.name+'.md.bak')).write_bytes(p.read_bytes())
+        for p,current in upgrades.items():
+            (backup/(p.relative_to(root).as_posix().replace('/','_')+'.bak')).write_bytes(current)
     for p,content in targets.items():
-        if not p.exists():
+        if p in upgrades:
+            if p.read_bytes()!=upgrades[p]:
+                raise RuntimeError('Tool changed during upgrade')
+            with tempfile.NamedTemporaryFile(dir=p.parent,delete=False) as f:
+                f.write(content)
+            os.replace(f.name,p)
+        elif not p.exists():
             p.parent.mkdir(parents=True,exist_ok=True)
             with p.open('xb') as out:
                 out.write(content)

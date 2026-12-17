@@ -171,7 +171,7 @@ def test():
         return result
 
 def main():
-    if len(sys.argv)>1 and sys.argv[1] in ('begin','finish','status'):
+    if len(sys.argv)>1 and sys.argv[1] in ('begin','finish','status','review','revise'):
         return chat.main()
     parser = argparse.ArgumentParser()
     sub = parser.add_subparsers(dest='cmd',required=True)
@@ -190,6 +190,8 @@ def main():
         return test()
     state = chat.info(a.job)
     need('attachments' not in state,'Job closed')
+    if a.cmd!='inspect':
+        chat.require_review(a.job)
     work = Path(state['work'])
     def local(name):
         need(name not in ('','.','..','input.json','result.json') and Path(name).name==name and

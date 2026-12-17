@@ -36,6 +36,8 @@ def test(root):
     assert b['job']!=a['job'] and b['agent']==first['agent']
     assert len(set(b['inputs']))==2
     j = b['job']
+    report=call(agent,'review',j)
+    assert len(report['documents'])==2 and not report['needs_host_read']
     src = call(agent,'inspect',j,'0')
     row = next(r for r in src if r['text']=='도서관')
     assert offline or 'col' in row
@@ -57,6 +59,11 @@ def test(root):
     call(agent,'finish',j,'결과.hwpx',fail=True)
     form = repo/'docs/sample.hwpx'
     t = call(agent,'begin','--',form)
+    ambiguous=call(agent,'begin',doc,form)
+    call(agent,'revise',ambiguous['job'],fail=True)
+    assert call(agent,'revise',b['job'])['source']['name']=='결과.hwpx'
+    original=call(agent,'review',t['job'])
+    assert any(r['text']=='테스트학교' for r in original['documents'][0]['paragraphs'])
     edits = []
     for row in call(agent,'inspect',t['job'],'0'):
         if row.get('col')==1 and row['row'] in (1,2):
@@ -67,7 +74,37 @@ def test(root):
     cells = [r['text'] for r in call(agent,'inspect',t['job'],'테스트.hwpx') if 'table' in r]
     assert cells==['항목','값','기관','가상학교','상태','검증완료']
     call(agent,'finish',t['job'],'테스트.hwpx')
-    print('Attachment, editing, readback and delivery checks passed.')
+    # A revision must start from the verified output, even when a newer job exists.
+    other=call(agent,'begin',doc)
+    revision=call(agent,'revise',t['job'],'--',doc)
+    assert revision['source']['folder']=='output' and len(revision['inputs'])==2
+    assert Path(revision['inputs'][0]).read_bytes()==Path(call(agent,'status',t['job'])['attachments'][0]).read_bytes()
+    rj=revision['job']
+    work=Path(revision['work'])
+    (work/'edits.json').write_text('[]',encoding='utf8')
+    (work/'bypass.hwpx').write_bytes(form.read_bytes())
+    assert 'review' in call(agent,'finish',rj,'bypass.hwpx',fail=True)['error']
+    assert 'review' in call(agent,'edit',rj,'0','edits.json','x.hwpx',fail=True)['error']
+    reviewed=call(agent,'review',rj)
+    rows=reviewed['documents'][0]['paragraphs']
+    assert '가상학교' in [r['text'] for r in rows] and '테스트학교' not in [r['text'] for r in rows]
+    out=call(agent,'review',t['job'],'--output')
+    assert out['documents'][0]['paragraphs']==rows
+    call(agent,'edit',rj,'0','edits.json','x.hwpx')
+    chosen=call(agent,'revise','--input','0',t['job'])
+    assert Path(chosen['inputs'][0]).read_bytes()==form.read_bytes()
+    # Alter only synthetic temporary fixtures.
+    Path(revision['inputs'][0]).write_bytes(form.read_bytes())
+    call(agent,'finish',rj,'x.hwpx',fail=True)
+    call(agent,'review',rj,fail=True)
+    stale=Path(out['documents'][0]['path'])
+    stale.write_bytes(form.read_bytes())
+    call(agent,'revise',t['job'],fail=True)
+    stale.unlink()
+    call(agent,'revise',t['job'],fail=True)
+    call(agent,'review',t['job'],'--output',fail=True)
+    assert not (folder/'output'/rj).exists()
+    print('Attachment, reading, editing, delivery, revision and mismatch checks passed.')
 
 with tempfile.TemporaryDirectory() as folder:
     test(Path(folder))

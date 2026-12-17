@@ -1,8 +1,8 @@
-# 한글 작업실 2.1 · HWP Agent
+# 한글 작업실 2.2 · HWP Agent
 
 채팅에 한글 양식을 첨부하고 바꿀 내용을 말하세요. 에이전트가 사용 가능한 환경을 확인하고, 원본을 보존한 뒤 편집 가능한 문서와 미리보기를 채팅으로 돌려줍니다.
 
-**[웹 작업실 열기](https://arthong1.github.io/hwp-agent/)**　·　[설치 ZIP](https://github.com/ARTHONG1/hwp-agent/archive/refs/tags/v2.1.0.zip)　·　[에이전트 지침](AGENTS.md)　·　[스킬](SKILL.md)
+**[웹 작업실 열기](https://arthong1.github.io/hwp-agent/)**　·　[설치 ZIP](https://github.com/ARTHONG1/hwp-agent/archive/refs/tags/v2.2.0.zip)　·　[에이전트 지침](AGENTS.md)　·　[스킬](SKILL.md)
 
 ## 하나만 호출하세요
 
@@ -38,6 +38,14 @@ $hwp-agent 다음 주 독서 모임 안내문을 한 쪽으로 만들어 줘. �
 
 원래 한글의 글꼴과 쪽 배치가 중요한 제출용 문서는 한컴이 설치된 Windows에서 최종 확인하세요. 원격 모드에서는 한글 COM을 사용하지 않습니다. 다른 모델의 작성 문구, 글꼴, 표 선, 쪽 나눔은 달라질 수 있습니다. 비밀번호가 걸린 문서, 보호 영역, 복잡한 누름틀이나 도형은 자동 편집을 보장하지 않습니다. 문구 수정은 개인정보 영구 삭제 기능이 아닙니다. 메타데이터와 그림에도 이전 내용이 남을 수 있습니다.
 
+## 이전 문서를 이어서 작업할 때
+
+“방금 만든 안내문에서 날짜만 바꿔 줘”라고 하면 에이전트는 해당 작업의 `output`에서 실제 완성본을 확인해 새 작업의 `input`으로 복사합니다. “처음 첨부한 원본으로 해 줘”라고 하면 보관한 원본을 사용합니다. 대화 기록은 작업과 요청을 찾는 데 씁니다.
+
+- `review`로 한글 본문과 표를 다시 읽습니다. 입력 파일이 있으면 해당 파일의 검토 기록이 있어야 `finish`로 결과를 저장할 수 있습니다. 스캔·시트 등은 에이전트가 실파일을 열어 확인하고 직접 확인한 번호를 기록합니다.
+- `revise`는 이전 작업 ID, 입력 또는 출력 구분, 이름과 SHA-256을 기록합니다. 같은 작업의 동명 HWPX와 PDF만 있는 경우 편집 가능한 한글 파일을 선택합니다. 여러 후보가 있으면 파일을 지정해야 합니다.
+- 누락되거나 변경된 파일은 기존 기록으로 처리하지 않습니다. 직접 수정한 문서를 기준으로 하려면 다시 첨부하거나 경로를 지정하세요. 웹 전용 환경에서는 실제 파일을 다시 열어야 합니다.
+
 ## 첨부에서 전달까지
 
 | 시점 | 에이전트가 하는 일 |
@@ -67,7 +75,7 @@ Python 3.10 이상에서 압축을 푼 루트의 `python3 vm.py`를 실행합니
 - [Ubuntu 자동 시험](https://github.com/ARTHONG1/hwp-agent/actions/workflows/portable.yml)은 매번 빈 폴더에 설치합니다. 같은 이름의 첨부 두 개, 원문 불일치 차단, 표 수정, 재읽기, PDF와 PNG 생성, 재전달, 오프라인 경로를 점검합니다. 재현 명령은 `python3 portable/test_session.py`와 `python3 portable/test_session.py --offline`입니다.
 - Windows x64 새 설치에서 두 MCP 서버와 한컴 한글 2020의 HWP 재열기 및 PDF 출력을 시험했습니다. 모바일 화면 폭의 Chrome에서 가상 HWP·HWPX 양식 편집과 새 문서 다운로드를 확인했습니다. 동일한 표를 VM용 도구와 웹에서 수정하고 한글 2020으로 열어 두 값과 한 쪽 분량을 대조했습니다. Linux ARM64와 실제 휴대폰 앱은 미검증입니다.
 
-## 기존 Windows 1.x·2.0 작업실 전환
+## 기존 Windows 1.x·2.0·2.1 작업실 전환
 
 새 버전의 시작 도구가 기본 작업실에서 기존 설치를 발견하면 자동으로 전환합니다. 다른 위치를 지정하거나 수동으로 전환할 때에는 압축을 푼 저장소 루트에서 아래 명령을 사용합니다.
 
@@ -76,12 +84,12 @@ $target = "$env:USERPROFILE\HWP-Workspace"
 & "$target\tools\hwp-python.cmd" .\setup-hwp-workspace\scripts\enable_chat.py $target
 ```
 
-기존 지침은 work 아래에 백업합니다. 수정하지 않은 기본 스킬 두 개는 일반 안내서로 보관하고 hwp-agent만 등록합니다. 기존 문서와 도구 경로를 유지합니다. 사용자 정의 스킬과 충돌하면 변경을 멈춥니다.
+기존 지침은 work 아래에 백업합니다. 구버전 기본 스킬은 일반 안내서로 보관하고 hwp-agent만 등록합니다. 2.1의 기본 도구와 안내서는 백업 후 갱신합니다. 기존 문서와 도구 경로를 유지합니다. 사용자 정의 스킬과 충돌하면 변경을 멈춥니다.
 
 
 ## PC에서 직접 설치하기
 
-1. [v2.1.0 ZIP](https://github.com/ARTHONG1/hwp-agent/archive/refs/tags/v2.1.0.zip)을 내려받아 압축을 풉니다. Windows x64, 인터넷, 여유 공간 3 GiB 이상이 필요합니다.
+1. [v2.2.0 ZIP](https://github.com/ARTHONG1/hwp-agent/archive/refs/tags/v2.2.0.zip)을 내려받아 압축을 풉니다. Windows x64, 인터넷, 여유 공간 3 GiB 이상이 필요합니다.
 2. 설치 내용을 검토한 뒤 `Install-Windows.cmd`를 실행하고 Y를 선택합니다. 기본 경로는 `%USERPROFILE%\HWP-Workspace`입니다. 폴더가 비어 있지 않으면 중단합니다.
 3. 설치 결과에서 `core`와 `hancom`을 따로 확인합니다. `hancom: not_run`이면 한컴을 통한 출력은 확인되지 않은 상태입니다. 설치된 작업 폴더를 편집기에서 열고 **채팅에 파일을 첨부**하세요.
 

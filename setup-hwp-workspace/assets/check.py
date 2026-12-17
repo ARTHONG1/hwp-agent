@@ -67,9 +67,14 @@ def smoke():
     shutil.copyfile(tools/'chat.py', helper)
     ticket=json.loads(run(helper,'begin',source,source))
     need(len(set(ticket['inputs']))==2 and all(sha(Path(p))==initial for p in ticket['inputs']),'Attachment intake failed')
+    actual=json.loads(run(helper,'review',ticket['job']))
+    need(len(actual['documents'])==2 and not actual['needs_host_read'],'Source review failed')
     shutil.copyfile(edited,Path(ticket['work'])/'final.hwpx')
     result=json.loads(run(helper,'finish',ticket['job'],'--no-preview','final.hwpx'))
     need(len(result['attachments'])==1 and sha(Path(result['attachments'][0]))==sha(edited),'Chat delivery preparation failed')
+    rev=json.loads(run(helper,'revise',ticket['job']))
+    need(rev['source']['folder']=='output' and sha(Path(rev['inputs'][0]))==sha(edited),'Revision failed')
+    report['source_review']='passed'
     report['chat_files']='passed'
     report['chat_ui']='unverified'
     report['core']='passed'

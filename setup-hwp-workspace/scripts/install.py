@@ -129,7 +129,7 @@ def install(final):
             write(root/'tools'/(name+'.cmd'),'@echo off\nsetlocal DisableDelayedExpansion\nset "PYTHONHOME="\nset "PYTHONPATH="\nset "PYTHONNOUSERSITE=1"\nset "PYTHONUTF8=1"\nset "PYTHONDONTWRITEBYTECODE=1"\nset "PATH=%~dp0..\\.hwp-tools\\node;%PATH%"\n'+cmd+' %*\nexit /b %errorlevel%\n')
         configs(root,final)
         runpy.run_path(str(ASSETS.parent/'scripts/enable_chat.py'))['enable'](root)
-        write(h/'setup.json',json.dumps({'format':1,'entry':'hwp-agent','release':'2.1.0','workspace':str(final),'python':'3.12.10','node':'24.15.0','kordoc':'4.24.63','rhwp':'0.9.0','archives':ARCHIVES,'patches':['hancom_worker: existing PDF protection, registered module','render_hwpx: PDFium']},ensure_ascii=False,indent=2))
+        write(h/'setup.json',json.dumps({'format':1,'entry':'hwp-agent','release':'2.2.0','workspace':str(final),'python':'3.12.10','node':'24.15.0','kordoc':'4.24.63','rhwp':'0.9.0','archives':ARCHIVES,'patches':['hancom_worker: existing PDF protection, registered module','render_hwpx: PDFium']},ensure_ascii=False,indent=2))
     print('Verifying installed tools...',flush=True)
     run([final/'.hwp-tools/python/python.exe','-B','-s','-X','utf8',final/'tools/check.py'],final)
 
